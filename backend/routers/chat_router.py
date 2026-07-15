@@ -8,7 +8,7 @@ from database import get_db
 from models import Message, User
 from schemas import ChatRequest
 from services.search_service import search_knowledge
-from services.ai_service import ask_claude
+from services.ai_service import ask_llm
 from auth.jwt import get_current_user
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
@@ -31,7 +31,7 @@ async def chat(req: ChatRequest, db: AsyncSession = Depends(get_db)):
 
     async def generate():
         full_answer = ""
-        async for chunk in ask_claude(req.question, context):
+        async for chunk in ask_llm(req.question, context):
             if chunk:
                 full_answer += chunk
                 yield f"data: {json.dumps({'text': chunk})}\n\n"
