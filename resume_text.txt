@@ -1,0 +1,86 @@
+                                     20                           
+
+        19534559071                  3074783733@qq.com
+
+                |                |                      | Python
+
+·
+
+
+
+           2024.09-
+
+           Python                                 R                                               (JAVA) Linux
+
+           Python( ) SQL( ) Java( ) R( )
+
+                   Pandas NumPy Matplotib Seaborn Ploty EDA
+
+                        LightGBM XGBoost Scikit-learn Prophet                                     Rank IC
+
+                   Docker Git MySQL Linux
+
+                   300
+
+                                                                    2026.05-2026.06|                            |
+
+        Python LighIGBM XGBoost PyTorch Pandas Docker Git
+
+                        300                                                    (      5              1),
+
+
+
+                   API K                                     ST     Winsorize                16 286                 Alpha
+
+                                    Rank IC       206               7                (LightGBM LambdaRank XGBoast MLP BILSTM,
+
+        Bi-GRU), Ridge Stacking                         PurgedWalk-Forward
+
+        Docker
+
+                                          141           286
+
+                                                SDG 3
+
+                                                                    2026.5-2026.6|                                  |
+
+        Python LightGBM XGBoost PyTorch Pandas Docker Git
+
+                   IHME GBD WHO GHO World Bank                                                                  SDG 3
+
+                5            (203 ×20 ),          
+
+           ISO3              ICD-10                                 14                               (DTI)  KMeans
+
+        Theil                        LOESS              -                   Prophet      10          (MAPE3.8%), 3
+
+        4
+
+                                                  70%,                                   10                     70%-80%
+
+                                 -
+
+                                                                               2026.4-2026.5|               |
+
+        Python Pandas NumPy Matplotib Seaborn Scikit-learm Git
+
+
+
+
+
+
+
+
+
+ 2026                                                        ·
+ 2026
+· 2026                                                                  Apsara Clouder       SQL
+
+                                          Python             ·          Apsara Clouder       RDS
+
+                                                              FCA-FineBI
+
+                                                              FCA-FineDataLink
+
+                                                             · IBM Data Fundamentals
+
