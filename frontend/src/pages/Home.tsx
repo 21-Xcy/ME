@@ -1,78 +1,155 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
-import { api } from '../api/client'
-import type { ArticleListItem } from '../types'
+import { motion } from 'motion/react'
+import { ArrowRight, FileText, ChatCircle, Medal, ProjectorScreen, EnvelopeSimple, GraduationCap, User } from '@phosphor-icons/react'
+
+const quickLinks = [
+  { icon: FileText, label: '简历', desc: '查看我的完整简历', link: '/resume' },
+  { icon: ProjectorScreen, label: '项目经历', desc: '数据科学实战项目', link: '/projects' },
+  { icon: Medal, label: '获奖证书', desc: '竞赛获奖与专业认证', link: '/certificates' },
+  { icon: ChatCircle, label: 'AI问答', desc: '向我提问任何问题', link: '/ai-chat' },
+]
 
 export default function Home() {
-  const [articles, setArticles] = useState<ArticleListItem[]>([])
-
-  useEffect(() => {
-    api.get<ArticleListItem[]>('/articles?size=3').then(setArticles).catch(() => {})
-  }, [])
+  const [showResume, setShowResume] = useState(false)
 
   return (
     <div>
-      {/* Hero */}
-      <section className="py-24 px-4 text-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-        <p className="text-sm tracking-widest mb-4" style={{ color: 'var(--text-secondary)' }}>数据科学与全栈开发</p>
-        <h1 className="text-5xl md:text-6xl font-bold tracking-tight mb-4">肖程远</h1>
-        <p className="text-lg mb-8" style={{ color: 'var(--text-secondary)' }}>用数据讲故事，用代码造工具</p>
-        <div className="flex gap-3 justify-center flex-wrap">
-          <Link to="/resume" className="px-6 py-3 rounded-lg text-white text-sm font-medium transition hover:opacity-90"
-            style={{ backgroundColor: 'var(--accent)' }}>📄 查看简历</Link>
-          <Link to="/ai-chat" className="px-6 py-3 rounded-lg text-sm font-medium transition hover:opacity-90 border"
-            style={{ borderColor: 'var(--text-secondary)', color: 'var(--text-primary)' }}>🤖 问我任何问题</Link>
-        </div>
-      </section>
-
-      {/* Quick Links */}
-      <section className="max-w-5xl mx-auto px-4 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            { icon: '📚', title: '知识库', desc: '技术笔记与学习心得', link: '/knowledge' },
-            { icon: '🤖', title: 'AI 助手', desc: '基于知识库智能问答', link: '/ai-chat' },
-            { icon: '📊', title: '项目', desc: '数据科学实战项目', link: '/projects' },
-          ].map(item => (
-            <Link key={item.title} to={item.link}
-              className="p-8 rounded-xl text-center transition hover:scale-[1.02] border"
-              style={{ borderColor: 'var(--text-secondary)', backgroundColor: 'var(--bg-primary)' }}>
-              <div className="text-4xl mb-3">{item.icon}</div>
-              <h3 className="font-semibold mb-1">{item.title}</h3>
-              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{item.desc}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Recent Articles + Stats */}
-      <section className="max-w-5xl mx-auto px-4 pb-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-6 rounded-xl border" style={{ borderColor: 'var(--text-secondary)' }}>
-            <h3 className="text-sm font-medium mb-4" style={{ color: 'var(--text-secondary)' }}>📌 最新文章</h3>
-            {articles.length === 0 && <p className="text-sm opacity-50">暂无文章</p>}
-            {articles.map(a => (
-              <Link key={a.id} to={`/knowledge/${a.id}`}
-                className="block py-2 text-sm hover:opacity-70">▸ {a.title}</Link>
-            ))}
-          </div>
-          <div className="p-6 rounded-xl border" style={{ borderColor: 'var(--text-secondary)' }}>
-            <h3 className="text-sm font-medium mb-4" style={{ color: 'var(--text-secondary)' }}>⚡ 数据快照</h3>
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                { num: articles.length, label: '知识文章' },
-                { num: '3', label: '项目' },
-                { num: '6', label: '证书' },
-                { num: '4', label: '获奖' },
-              ].map(s => (
-                <div key={s.label}>
-                  <div className="text-2xl font-bold">{s.num}</div>
-                  <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>{s.label}</div>
-                </div>
-              ))}
+      <section className="max-w-6xl mx-auto px-4 py-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          {/* Left: Avatar + Personal Info */}
+          <motion.div
+            className="md:col-span-4 space-y-4"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="flex items-center gap-4">
+              {/* Small avatar */}
+              <div className="w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden border-2 flex-shrink-0 shadow-md"
+                style={{ borderColor: 'var(--accent)' }}>
+                <img src="/assets/portrait.jpg" alt="肖程远" className="w-full h-full object-cover" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold tracking-tight">肖程远</h1>
+                <span className="inline-block text-xs font-mono tracking-wider px-2.5 py-0.5 rounded-full mt-1"
+                  style={{ color: 'var(--accent)', backgroundColor: 'color-mix(in srgb, var(--accent) 12%, transparent)' }}>
+                  数据分析 · 数据开发 · 全栈开发
+                </span>
+              </div>
             </div>
-          </div>
+
+            {/* Personal info */}
+            <div className="p-4 rounded-xl border space-y-2.5" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--card)' }}>
+              <div className="flex items-center gap-2 text-sm">
+                <User size={15} style={{ color: 'var(--accent)' }} />
+                <span>20岁 · 本科</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <GraduationCap size={15} style={{ color: 'var(--accent)' }} />
+                <span>应急管理大学 · 数据科学与大数据技术</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <GraduationCap size={15} style={{ color: 'var(--accent)' }} />
+                <span>2024.09 - 至今</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <EnvelopeSimple size={15} style={{ color: 'var(--accent)' }} />
+                <span>3074783733@qq.com</span>
+              </div>
+            </div>
+
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              数据科学与大数据技术专业本科在读。求职数据分析、数据开发、全栈开发、Python开发、数据采集、数据清洗等岗位。
+            </p>
+
+            <div className="flex gap-2 flex-wrap">
+              <Link to="/resume"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium text-white transition-all hover:opacity-90"
+                style={{ backgroundColor: 'var(--accent)' }}>
+                完整简历 <ArrowRight size={14} />
+              </Link>
+              <Link to="/ai-chat"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium border transition-all hover:scale-[1.02]"
+                style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}>
+                <ChatCircle size={14} /> 问我问题
+              </Link>
+            </div>
+          </motion.div>
+
+          {/* Center: Resume Preview */}
+          <motion.div
+            className="md:col-span-5"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <div className="relative rounded-xl overflow-hidden border cursor-pointer group h-full flex items-center justify-center"
+              style={{ borderColor: 'var(--border)', minHeight: '320px' }}
+              onClick={() => setShowResume(true)}>
+              <img src="/assets/resume.jpg" alt="简历预览" className="w-full h-auto object-cover" />
+              <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="text-white text-sm font-medium bg-black/50 px-4 py-2 rounded-lg">点击查看大图</span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right: Quick Links (Vertical) */}
+          <motion.div
+            className="md:col-span-3 space-y-3"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+          >
+            {quickLinks.map((item, i) => {
+              const Icon = item.icon
+              return (
+                <motion.div key={item.label}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.2 + i * 0.06, duration: 0.4 }}>
+                  <Link to={item.link}
+                    className="flex items-center gap-4 p-4 rounded-xl border transition-all hover:shadow-sm"
+                    style={{ borderColor: 'var(--border)', backgroundColor: 'var(--card)' }}>
+                    <div className="flex items-center justify-center w-10 h-10 rounded-xl flex-shrink-0"
+                      style={{ backgroundColor: 'color-mix(in srgb, var(--accent) 10%, transparent)', color: 'var(--accent)' }}>
+                      <Icon size={20} weight="duotone" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-semibold">{item.label}</h3>
+                      <p className="text-xs truncate" style={{ color: 'var(--text-secondary)' }}>{item.desc}</p>
+                    </div>
+                    <ArrowRight size={14} style={{ color: 'var(--text-secondary)' }} className="flex-shrink-0" />
+                  </Link>
+                </motion.div>
+              )
+            })}
+          </motion.div>
         </div>
       </section>
+
+      {/* Admin login */}
+      <section className="border-t py-8 text-center" style={{ borderColor: 'var(--border)' }}>
+        <Link to="/admin/login" className="text-xs opacity-40 hover:opacity-80 transition-opacity"
+          style={{ color: 'var(--text-secondary)' }}>
+          管理员登录
+        </Link>
+      </section>
+
+      {/* Resume full-size modal */}
+      {showResume && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setShowResume(false)}>
+          <div className="relative max-w-3xl w-full max-h-[90vh] overflow-auto rounded-2xl"
+            onClick={e => e.stopPropagation()}>
+            <img src="/assets/resume.jpg" alt="简历" className="w-full h-auto rounded-2xl shadow-2xl" />
+            <button onClick={() => setShowResume(false)}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center text-lg">
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -39,3 +39,11 @@ class Visitor(Base):
     page = Column(String(100))
     user_agent = Column(String(500))
     visit_time = Column(DateTime, default=datetime.utcnow)
+
+
+class SiteSetting(Base):
+    __tablename__ = "site_settings"
+    id = Column(Integer, primary_key=True, index=True)
+    key = Column(String(100), unique=True, index=True)
+    value = Column(Text)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

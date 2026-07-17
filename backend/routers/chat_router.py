@@ -5,9 +5,9 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from database import get_db
-from models import Message, User
+from models import Message, User, SiteSetting
 from schemas import ChatRequest
-from services.search_service import search_knowledge
+from services.search_service import search_knowledge, load_knowledge_base_md
 from services.ai_service import ask_llm
 from auth.jwt import get_current_user
 
@@ -26,12 +26,26 @@ def format_context(articles) -> str:
 @router.post("")
 async def chat(req: ChatRequest, db: AsyncSession = Depends(get_db)):
     session_id = req.session_id or str(uuid.uuid4())
+    # Always load full knowledge base as primary context
+    kb_content = load_knowledge_base_md()
+    # Also search articles for supplementary context
     articles = await search_knowledge(req.question, db)
-    context = format_context(articles)
+    article_context = format_context(articles)
+
+    context = f"【个人知识库】\n{kb_content}"
+    if article_context and article_context != "暂无相关背景信息。":
+        context += f"\n\n【补充资料】\n{article_context}"
+
+    # Check for dynamically-set API key
+    api_key_result = await db.execute(
+        select(SiteSetting).where(SiteSetting.key == "llm_api_key")
+    )
+    api_key_setting = api_key_result.scalar_one_or_none()
+    api_key_override = api_key_setting.value if api_key_setting else None
 
     async def generate():
         full_answer = ""
-        async for chunk in ask_llm(req.question, context):
+        async for chunk in ask_llm(req.question, context, api_key_override=api_key_override):
             if chunk:
                 full_answer += chunk
                 yield f"data: {json.dumps({'text': chunk})}\n\n"

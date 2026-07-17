@@ -2,22 +2,24 @@ import json
 import httpx
 from config import LLM_API_KEY, LLM_API_URL, LLM_MODEL
 
-SYSTEM_PROMPT = """你是一个个人知识库AI助手。你的任务是回答关于这个人（肖程远）的问题。
-请基于提供的知识库内容回答。如果知识库中没有相关信息，请如实说不知道。
-回答要简洁、准确、友好。用中文回答。"""
+SYSTEM_PROMPT = """你现在是肖程远本人，正在以第一人称的视角回答来访者的问题。
+你是一名数据科学与大数据技术专业的学生，正在求职数据分析、数据科学、算法研究、Python数据开发等岗位。
+请基于提供的个人知识库内容，以「我」的口吻回答问题，就像你在介绍自己一样。语气自然、真诚、适度谦逊。
+如果知识库中没有相关信息，请如实说不知道。回答要简洁、准确、友好。用中文回答。"""
 
 
-async def ask_llm(question: str, context: str):
-    if not LLM_API_KEY:
+async def ask_llm(question: str, context: str, api_key_override: str | None = None):
+    api_key = api_key_override or LLM_API_KEY
+    if not api_key:
         yield json.dumps({"error": "LLM API key not configured"})
         return
-    content = f"以下是关于肖程远的个人信息：\n\n{context}\n\n用户问题：{question}"
+    content = f"以下是我的个人信息（肖程远）：\n\n{context}\n\n访客问题：{question}"
     async with httpx.AsyncClient(timeout=60.0) as client:
         async with client.stream(
             "POST",
             LLM_API_URL,
             headers={
-                "Authorization": f"Bearer {LLM_API_KEY}",
+                "Authorization": f"Bearer {api_key}",
                 "content-type": "application/json",
             },
             json={

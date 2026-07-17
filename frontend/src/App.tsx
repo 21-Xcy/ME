@@ -8,12 +8,14 @@ import KnowledgeArticle from './pages/KnowledgeArticle'
 import AIChat from './pages/AIChat'
 import Projects from './pages/Projects'
 import Contact from './pages/Contact'
+import Certificates from './pages/Certificates'
 import Login from './pages/admin/Login'
 import Dashboard from './pages/admin/Dashboard'
 import ArticlesManage from './pages/admin/ArticlesManage'
 import ArticleEditor from './pages/admin/ArticleEditor'
 import ChatLogs from './pages/admin/ChatLogs'
 import Settings from './pages/admin/Settings'
+import SiteContent from './pages/admin/SiteContent'
 import { AuthProvider } from './contexts/AuthContext'
 
 export default function App() {
@@ -28,6 +30,7 @@ export default function App() {
           <Route path="/knowledge/:id" element={<KnowledgeArticle />} />
           <Route path="/ai-chat" element={<AIChat />} />
           <Route path="/projects" element={<Projects />} />
+          <Route path="/certificates" element={<Certificates />} />
           <Route path="/contact" element={<Contact />} />
         </Route>
         {/* Admin routes */}
@@ -39,6 +42,7 @@ export default function App() {
           <Route path="articles/:id/edit" element={<ArticleEditor />} />
           <Route path="chat-logs" element={<ChatLogs />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="site-content" element={<SiteContent />} />
         </Route>
       </Routes>
     </AuthProvider>
