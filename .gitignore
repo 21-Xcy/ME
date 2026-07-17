@@ -28,3 +28,7 @@ Thumbs.db
 # Project specific
 知识库/*.pdf
 前端/
+
+.dev.vars*
+!.dev.vars.example
+!.env.example
