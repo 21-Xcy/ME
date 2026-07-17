@@ -14,13 +14,15 @@ import Dashboard from './pages/admin/Dashboard'
 import ArticlesManage from './pages/admin/ArticlesManage'
 import ArticleEditor from './pages/admin/ArticleEditor'
 import ChatLogs from './pages/admin/ChatLogs'
+import UsersManage from './pages/admin/UsersManage'
 import Settings from './pages/admin/Settings'
-import SiteContent from './pages/admin/SiteContent'
 import { AuthProvider } from './contexts/AuthContext'
+import { ToastProvider } from './contexts/ToastContext'
 
 export default function App() {
   return (
     <AuthProvider>
+      <ToastProvider>
       <Routes>
         {/* Client routes */}
         <Route element={<Layout />}>
@@ -41,10 +43,11 @@ export default function App() {
           <Route path="articles/new" element={<ArticleEditor />} />
           <Route path="articles/:id/edit" element={<ArticleEditor />} />
           <Route path="chat-logs" element={<ChatLogs />} />
+          <Route path="users" element={<UsersManage />} />
           <Route path="settings" element={<Settings />} />
-          <Route path="site-content" element={<SiteContent />} />
         </Route>
       </Routes>
+      </ToastProvider>
     </AuthProvider>
   )
 }

@@ -1,0 +1,26 @@
+name = "personal-website-api"
+main = "src/index.ts"
+compatibility_date = "2026-07-01"
+workers_dev = true
+
+# D1 database binding
+# After creating the DB, replace database_id:
+#   wrangler d1 create personal-website-db
+[[d1_databases]]
+binding = "DB"
+database_name = "personal-website-db"
+database_id = "e3703746-e01f-4c1e-87e9-a6769a02d222"
+
+[[migrations]]
+tag = "v1"
+
+[[migrations]]
+tag = "v2"
+
+[[migrations]]
+tag = "v3"
+
+[vars]
+LLM_API_URL = "https://api.deepseek.com/v1/chat/completions"
+LLM_MODEL = "deepseek-v4-flash"
+ADMIN_USERNAME = "21"

@@ -1,7 +1,9 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowRight, FileText, ChatCircle, Medal, ProjectorScreen, EnvelopeSimple, GraduationCap, User } from '@phosphor-icons/react'
+import { ArrowRight, FileText, ChatCircle, Medal, ProjectorScreen, EnvelopeSimple, GraduationCap, User, SignIn, CheckCircle } from '@phosphor-icons/react'
+import { api, setVisitorInfo, getVisitorInfo, clearVisitor } from '../api/client'
+import type { VisitorInfo } from '../types'
 
 const quickLinks = [
   { icon: FileText, label: '简历', desc: '查看我的完整简历', link: '/resume' },
@@ -12,6 +14,71 @@ const quickLinks = [
 
 export default function Home() {
   const [showResume, setShowResume] = useState(false)
+  const [showAdminModal, setShowAdminModal] = useState(false)
+  const [adminUser, setAdminUser] = useState('')
+  const [adminPass, setAdminPass] = useState('')
+  const [adminError, setAdminError] = useState('')
+  const [adminLoading, setAdminLoading] = useState(false)
+  const navigate = useNavigate()
+
+  // 访客登录状态
+  const [visitor, setVisitor] = useState<VisitorInfo | null>(null)
+  const [vUsername, setVUsername] = useState('')
+  const [vJob, setVJob] = useState('')
+  const [vLoading, setVLoading] = useState(false)
+
+  useEffect(() => {
+    const saved = getVisitorInfo()
+    if (saved) setVisitor(saved)
+  }, [])
+
+  const handleVisitorLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!vUsername.trim() && !vJob.trim()) return
+    setVLoading(true)
+    try {
+      // 如果已有 token 则更新
+      const payload: any = {}
+      if (vUsername.trim()) payload.username = vUsername.trim()
+      if (vJob.trim()) payload.job_position = vJob.trim()
+      if (visitor?.session_token) payload.session_token = visitor.session_token
+
+      const res = await api.post<VisitorInfo>('/visitor/login', payload)
+      setVisitorInfo(res)
+      setVisitor(res)
+      setVUsername('')
+      setVJob('')
+    } catch (err: any) {
+      console.error('访客登录失败', err)
+    }
+    setVLoading(false)
+  }
+
+  const handleLogout = () => {
+    clearVisitor()
+    setVisitor(null)
+  }
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setAdminError('')
+    setAdminLoading(true)
+    try {
+      const res = await api.post<{ access_token: string }>('/auth/login', { username: adminUser, password: adminPass })
+      localStorage.setItem('token', res.access_token)
+      navigate('/admin')
+    } catch {
+      setAdminError('用户名或密码错误')
+    }
+    setAdminLoading(false)
+  }
+
+  const handleDoubleClick = () => {
+    setShowAdminModal(true)
+    setAdminUser('')
+    setAdminPass('')
+    setAdminError('')
+  }
 
   return (
     <div>
@@ -94,13 +161,75 @@ export default function Home() {
             </div>
           </motion.div>
 
-          {/* Right: Quick Links (Vertical) */}
+          {/* Right: Quick Links (Vertical) + Visitor Login */}
           <motion.div
             className="md:col-span-3 space-y-3"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
           >
+            {/* Visitor Login Card */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.16, duration: 0.4 }}
+            >
+              <div className="p-4 rounded-xl border"
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--card)' }}>
+                {visitor ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle size={16} style={{ color: '#22c55e' }} weight="fill" />
+                      <span className="text-sm font-medium">已登录</span>
+                    </div>
+                    {visitor.username && (
+                      <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                        用户：{visitor.username}
+                      </p>
+                    )}
+                    {visitor.job_position && (
+                      <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                        岗位：{visitor.job_position}
+                      </p>
+                    )}
+                    <div className="flex gap-2 pt-1">
+                      <button onClick={handleLogout}
+                        className="text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                        style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}>
+                        退出
+                      </button>
+                      <Link to="/contact"
+                        className="text-xs px-3 py-1.5 rounded-lg text-white transition-all hover:opacity-90"
+                        style={{ backgroundColor: 'var(--accent)' }}>
+                        去留言
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleVisitorLogin} className="space-y-2.5">
+                    <div className="flex items-center gap-2">
+                      <SignIn size={14} style={{ color: 'var(--accent)' }} />
+                      <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>访客登录</span>
+                    </div>
+                    <input value={vUsername} onChange={e => setVUsername(e.target.value)}
+                      placeholder="请输入称呼，如X先生/女士"
+                      className="w-full px-3 py-2 rounded-lg border text-xs"
+                      style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }} />
+                    <input value={vJob} onChange={e => setVJob(e.target.value)}
+                      placeholder="如有招聘需求，请填写岗位名称"
+                      className="w-full px-3 py-2 rounded-lg border text-xs"
+                      style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }} />
+                    <p className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>以上两项填一个即可</p>
+                    <button type="submit" disabled={vLoading || (!vUsername.trim() && !vJob.trim())}
+                      className="w-full py-2 rounded-lg text-xs text-white transition-all hover:opacity-90 disabled:opacity-40"
+                      style={{ backgroundColor: 'var(--accent)' }}>
+                      {vLoading ? '登录中...' : '进入站点'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </motion.div>
+
             {quickLinks.map((item, i) => {
               const Icon = item.icon
               return (
@@ -128,13 +257,60 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Admin login */}
-      <section className="border-t py-8 text-center" style={{ borderColor: 'var(--border)' }}>
-        <Link to="/admin/login" className="text-xs opacity-40 hover:opacity-80 transition-opacity"
-          style={{ color: 'var(--text-secondary)' }}>
-          管理员登录
-        </Link>
+      {/* Hidden admin login trigger (double-click bottom) */}
+      <section className="border-t py-8 text-center select-none" style={{ borderColor: 'var(--border)' }}
+        onDoubleClick={handleDoubleClick}>
+        <span className="text-xs opacity-0 select-none" style={{ color: 'var(--text-secondary)' }}>
+          ·
+        </span>
       </section>
+
+      {/* Admin login modal */}
+      {showAdminModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setShowAdminModal(false)}>
+          <div className="relative w-full max-w-sm p-8 rounded-2xl border shadow-xl"
+            style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)' }}
+            onClick={e => e.stopPropagation()}>
+            <div className="text-center mb-6">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3"
+                style={{ backgroundColor: 'var(--accent)' }}>
+                <SignIn size={20} className="text-white" weight="fill" />
+              </div>
+              <h2 className="text-lg font-bold">管理员登录</h2>
+            </div>
+
+            {adminError && (
+              <p className="text-red-500 text-xs mb-4 p-3 rounded-lg" style={{ backgroundColor: '#ef444415' }}>
+                {adminError}
+              </p>
+            )}
+
+            <form onSubmit={handleAdminLogin} className="space-y-3">
+              <input value={adminUser} onChange={e => setAdminUser(e.target.value)}
+                placeholder="用户名" required autoFocus
+                className="w-full px-4 py-2.5 rounded-lg border text-sm"
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }} />
+              <input value={adminPass} onChange={e => setAdminPass(e.target.value)}
+                type="password" placeholder="密码" required
+                className="w-full px-4 py-2.5 rounded-lg border text-sm"
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }} />
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setShowAdminModal(false)}
+                  className="flex-1 py-2.5 rounded-lg text-sm border transition-all hover:opacity-80"
+                  style={{ borderColor: 'var(--border)' }}>
+                  取消
+                </button>
+                <button type="submit" disabled={adminLoading}
+                  className="flex-1 py-2.5 rounded-lg text-sm text-white transition-all hover:opacity-90 disabled:opacity-50"
+                  style={{ backgroundColor: 'var(--accent)' }}>
+                  {adminLoading ? '登录中...' : '登录'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Resume full-size modal */}
       {showResume && (

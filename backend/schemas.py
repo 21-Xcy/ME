@@ -67,7 +67,50 @@ class MessageResponse(BaseModel):
     id: int
     question: str
     answer: str
+    is_unanswered: bool = False
     created_at: datetime
 
     class Config:
         from_attributes = True
+
+
+# === Visitor / Public Login ===
+
+class VisitorLoginRequest(BaseModel):
+    username: Optional[str] = None
+    job_position: Optional[str] = None
+    contact: Optional[str] = None
+    session_token: Optional[str] = None
+
+
+class VisitorLoginResponse(BaseModel):
+    session_token: str
+    username: Optional[str] = None
+    job_position: Optional[str] = None
+    contact: Optional[str] = None
+    id: int
+
+
+class VisitorMessageCreate(BaseModel):
+    message: str
+    session_token: str
+
+
+class VisitorMessageResponse(BaseModel):
+    id: int
+    visitor_id: int
+    username: Optional[str] = None
+    message: str
+    admin_reply: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class VisitorMessageUpdate(BaseModel):
+    message: Optional[str] = None
+
+
+class AdminReplyUpdate(BaseModel):
+    admin_reply: str

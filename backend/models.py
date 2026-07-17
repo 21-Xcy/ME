@@ -29,6 +29,7 @@ class Message(Base):
     session_id = Column(String(100), index=True)
     question = Column(Text)
     answer = Column(Text)
+    is_unanswered = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
@@ -46,4 +47,27 @@ class SiteSetting(Base):
     id = Column(Integer, primary_key=True, index=True)
     key = Column(String(100), unique=True, index=True)
     value = Column(Text)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class VisitorUser(Base):
+    """访客用户（无需密码的公开登录）"""
+    __tablename__ = "visitor_users"
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String(50), nullable=True)
+    job_position = Column(String(100), nullable=True)
+    contact = Column(String(200), nullable=True)
+    session_token = Column(String(100), unique=True, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class VisitorMessage(Base):
+    """访客留言"""
+    __tablename__ = "visitor_messages"
+    id = Column(Integer, primary_key=True, index=True)
+    visitor_id = Column(Integer, nullable=False)
+    username = Column(String(50), nullable=True)
+    message = Column(Text)
+    admin_reply = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

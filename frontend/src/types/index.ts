@@ -23,3 +23,39 @@ export interface ChatMessage {
   role: 'user' | 'assistant'
   content: string
 }
+
+export interface VisitorInfo {
+  session_token: string
+  username?: string | null
+  job_position?: string | null
+  contact?: string | null
+  id: number
+}
+
+export interface VisitorMessageItem {
+  id: number
+  visitor_id: number
+  username?: string | null
+  message: string
+  admin_reply?: string | null
+  created_at: string
+}
+
+export interface AdminVisitor {
+  id: number
+  username?: string | null
+  job_position?: string | null
+  contact?: string | null
+  created_at: string
+}
+
+export interface AdminVisitorDetail extends AdminVisitor {
+  chat_logs: Array<{
+    id: number
+    question: string
+    answer: string
+    is_unanswered: boolean
+    created_at: string
+  }>
+  messages: VisitorMessageItem[]
+}

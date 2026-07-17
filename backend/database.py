@@ -17,5 +17,5 @@ async def get_db():
 
 async def init_db():
     async with engine.begin() as conn:
-        from models import User, Article, Message, Visitor
+        from models import User, Article, Message, Visitor, SiteSetting, VisitorUser, VisitorMessage
         await conn.run_sync(Base.metadata.create_all)

@@ -1,10 +1,13 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'motion/react'
 import {
-  PaperPlaneRight, User, DotsThree, Clock, ChatCircle,
+  PaperPlaneRight, User, DotsThree, Clock,
   TrashSimple, Sparkle, Code, GraduationCap, Medal, Briefcase,
 } from '@phosphor-icons/react'
 import type { ChatMessage } from '../types'
+import { getVisitorInfo } from '../api/client'
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
 
 const suggestions = [
   { icon: Code, label: '技术栈', q: '介绍一下你的技术栈和擅长领域' },
@@ -33,7 +36,7 @@ export default function AIChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
-      content: '你好！我是肖程远，很高兴认识你。你可以问我任何关于我的技能、项目经历、教育背景等方面的问题，我会以第一人称视角为你详细解答。',
+      content: '你好呀！我是肖程远，很高兴认识你～ 关于我的技能、项目经历、教育背景，或者随便聊聊，都欢迎！你想了解什么呢？',
     },
   ])
   const [input, setInput] = useState('')
@@ -60,40 +63,32 @@ export default function AIChat() {
     setLoading(true)
 
     try {
-      const res = await fetch('/api/chat', {
+      // Build session_id with visitor prefix if logged in
+      const visitor = getVisitorInfo()
+      let sessionId: string | undefined
+      if (visitor?.id) {
+        sessionId = `visitor_${visitor.id}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+      }
+
+      const res = await fetch(`${API_BASE}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify({ question: q, session_id: sessionId }),
       })
-      const reader = res.body?.getReader()
-      if (!reader) return
 
-      setMessages(prev => [...prev, { role: 'assistant', content: '' }])
-      const decoder = new TextDecoder()
-      let fullText = ''
-
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        const text = decoder.decode(value)
-        const lines = text.split('\n').filter(l => l.startsWith('data: '))
-        for (const line of lines) {
-          try {
-            const data = JSON.parse(line.slice(6))
-            if (data.text) {
-              fullText += data.text
-              setMessages(prev => {
-                const newMsgs = [...prev]
-                newMsgs[newMsgs.length - 1] = { role: 'assistant', content: fullText }
-                return newMsgs
-              })
-            }
-            if (data.done) setLoading(false)
-          } catch { /* empty */ }
-        }
+      if (!res.ok) {
+        let errMsg = `${res.status} ${res.statusText}`
+        try { const d = await res.json(); errMsg = d.error || errMsg } catch { errMsg += ' (no JSON body)' }
+        setMessages(prev => [...prev, { role: 'assistant', content: `回答出错了：${errMsg}` }])
+        setLoading(false)
+        return
       }
-    } catch {
-      setMessages(prev => [...prev, { role: 'assistant', content: '抱歉，发生了错误，请稍后再试。' }])
+
+      const data = await res.json()
+      setMessages(prev => [...prev, { role: 'assistant', content: data.answer || '抱歉，没有获取到回答。' }])
+      setLoading(false)
+    } catch (e) {
+      setMessages(prev => [...prev, { role: 'assistant', content: `连接失败：${e instanceof TypeError ? '网络错误，请检查连接' : '请稍后再试'}` }])
       setLoading(false)
     }
   }
@@ -103,7 +98,7 @@ export default function AIChat() {
     if (!confirm('确定清空所有对话记录？')) return
     setMessages([{
       role: 'assistant',
-      content: '你好！我是肖程远，很高兴认识你。你可以问我任何关于我的技能、项目经历、教育背景等方面的问题，我会以第一人称视角为你详细解答。',
+      content: '你好呀！我是肖程远，很高兴认识你～ 关于我的技能、项目经历、教育背景，或者随便聊聊，都欢迎！你想了解什么呢？',
     }])
   }
 
